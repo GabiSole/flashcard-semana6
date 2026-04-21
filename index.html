@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Semana 6 - Capacidades Sello IACC</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 50%, #c3e6cb 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #2d5a2d;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.2em;
+            background: rgba(255,255,255,0.85);
+            padding: 15px 30px;
+            border-radius: 30px;
+            box-shadow: 0 8px 30px rgba(40,167,69,0.4);
+            color: #155724;
+        }
+        .progress {
+            width: min(90vw, 550px);
+            height: 10px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997, #17a2b8);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(40,167,69,0.6);
+        }
+        .flashcard-container {
+            perspective: 1400px;
+            width: min(90vw, 600px);
+            height: 420px;
+            margin-bottom: 25px;
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .flashcard.flipped {
+            transform: rotateY(180deg) scale(0.98);
+        }
+        .side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 30px;
+            padding: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(40,167,69,0.5);
+            border: 5px solid;
+            overflow: hidden;
+        }
+        .front {
+            background: linear-gradient(160deg, rgba(248,255,248,0.95), #e8f5e8);
+            border-color: #28a745;
+        }
+        .back {
+            background: linear-gradient(160deg, #d4edda, rgba(195,230,203,0.98));
+            border-color: #20c997;
+            transform: rotateY(180deg);
+        }
+        .icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .side h2 {
+            margin: 0 0 20px 0;
+            font-size: 1.5em;
+            line-height: 1.6;
+            color: #155724;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 18px;
+            max-width: min(90vw, 650px);
+            width: 100%;
+        }
+        button {
+            padding: 18px 25px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+            box-shadow: 0 8px 25px rgba(40,167,69,0.6);
+            position: relative;
+            overflow: hidden;
+        }
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        button:hover:not(:disabled)::before { left: 100%; }
+        button:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.08);
+            box-shadow: 0 15px 40px rgba(40,167,69,0.8);
+        }
+        button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-random { background: linear-gradient(135deg, #20c997, #17a2b8); }
+        .btn-reset { background: linear-gradient(135deg, #ffc107, #fd7e14); }
+        .btn-audio { background: linear-gradient(135deg, #6f42c1, #6610f2); }
+        @media (max-width: 700px) {
+            .flashcard-container { height: 350px; }
+            .side { padding: 25px; }
+            .side h2 { font-size: 1.3em; }
+            .icon { font-size: 4em; }
+            button { padding: 15px 20px; font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="header">🎓 Flashcards Semana 6<br><small>Capacidades Sello IACC</small></h1>
+    <div class="progress"><div class="progress-bar" id="progress"></div></div>
+    <div class="flashcard-container">
+        <div class="flashcard" id="card">
+            <div class="side front">
+                <div class="icon">🎓</div>
+                <h2 id="front-text">¡Listo para Semana 6!</h2>
+            </div>
+            <div class="side back">
+                <div class="icon">✅</div>
+                <h2 id="back-text"></h2>
+            </div>
+        </div>
+    </div>
+    <div class="controls">
+        <button id="prev" disabled>← Anterior</button>
+        <button id="flip">🔄 Voltear</button>
+        <button id="next">Siguiente →</button>
+        <button id="random" class="btn-random">🎲 Aleatorio</button>
+        <button id="reset" class="btn-reset">🔄 Reset</button>
+        <button id="audio" class="btn-audio">🔊 Leer</button>
+    </div>
+
+    <script>
+        const flashcards = [
+            {"front": "¿Cómo define IACC las capacidades sello institucional?", "back": "Atributos diferenciadores compuestos por conocimientos, habilidades y actitudes fundamentales para el desarrollo del egresado.", "icon": "🎓"},
+            {"front": "¿Qué implica la capacidad de Autogestión para la mejora continua y la calidad?", "back": "Movilizar recursos internos y externos de manera autorregulada para reconocer y optimizar el propio proceso de aprendizaje.", "icon": "🔄"},
+            {"front": "En el contexto de autogestión, ¿qué se entiende por 'desarrollo metacognitivo'?", "back": "La capacidad de movilizar recursos para la actualización constante de conocimientos y habilidades profesionales.", "icon": "🧠"},
+            {"front": "¿De qué manera el aula virtual de IACC potencia la autogestión del estudiante?", "back": "A través de la modalidad asincrónica que exige autorregular actividades diarias y semanales para cumplir compromisos académicos.", "icon": "💻"},
+            {"front": "La capacidad de Compromiso ético y social requiere actuar con responsabilidad frente a qué elementos sociales?", "back": "El respeto hacia los otros, la atención a la diversidad, los derechos humanos y la justicia social.", "icon": "⚖️"},
+            {"front": "¿Cómo demuestra un estudiante su compromiso ético dentro del aula virtual según el material?", "back": "Mediante la honestidad académica y el uso correcto de citas, paráfrasis y referencias bibliográficas.", "icon": "📚"},
+            {"front": "¿Cuál es el objetivo principal de la capacidad sello Flexibilidad e innovación en entornos laborales?", "back": "Desenvolverse de forma eficaz en el quehacer profesional generando soluciones creativas que respondan a necesidades cambiantes.", "icon": "💡"},
+            {"front": "¿Cómo se define la Resolución de problemas desde la perspectiva de IACC?", "back": "Capacidad de razonar, crear y tomar decisiones vinculándose emocionalmente con la identificación y enfrentamiento de conflictos.", "icon": "🔍"},
+            {"front": "Según Herrero (2016), ¿cuál es una de las mayores aspiraciones de toda institución de educación respecto al pensamiento?", "back": "Formar estudiantes capaces de manejar, corregir o modificar su propio pensamiento.", "icon": "💭"},
+            {"front": "¿Qué habilidades cognitivas integra el Pensamiento crítico en el modelo de IACC?", "back": "Comprensión profunda, cuestionamiento de la realidad, análisis, interpretación, síntesis y emisión de juicios fundados.", "icon": "⚡"},
+            {"front": "¿Qué habilidades socioafectivas se ponen en práctica mediante el Trabajo colaborativo?", "back": "La empatía, el respeto a la diversidad y la motivación.", "icon": "🤝"},
+            {"front": "¿En qué consiste la Gestión de la información y el conocimiento?", "back": "Manejar fuentes de información con actitud analítica y crítica para garantizar la fiabilidad en la toma de decisiones.", "icon": "📊"},
+            {"front": "¿Qué papel juega la comunicación en la promoción de una cultura organizacional diversa?", "back": "Actúa como medio para eliminar barreras de participación y neutralizar dinámicas de exclusión.", "icon": "🗣️"},
+            {"front": "¿Por qué es vital que los liderazgos promuevan nuevas relaciones comunicativas según el texto?", "back": "Para avanzar hacia la disminución de estereotipos y eliminar barreras de interacción social.", "icon": "👥"},
+            {"front": "En la gestión de diversidad laboral, ¿qué debe garantizar la organización respecto a las creencias de los trabajadores?", "back": "El respeto a la diversidad étnica, cultural, de orientación sexual y de fe como elemento enriquecedor.", "icon": "🌈"},
+            {"front": "¿Cómo contribuye una compañía diversa a su propia productividad?", "back": "Atrae y retiene el mejor talento disponible e innova más al estar abierta a la sociedad.", "icon": "🚀"}
+        ];
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        const elements = {
+            progress: document.getElementById('progress'),
+            front: document.getElementById('front-text'),
+            back: document.getElementById('back-text'),
+            iconFront: document.querySelector('.front .icon'),
+            iconBack: document.querySelector('.back .icon'),
+            card: document.getElementById('card'),
+            prev: document.getElementById('prev'),
+            next: document.getElementById('next'),
+            flip: document.getElementById('flip'),
+            random: document.getElementById('random'),
+            reset: document.getElementById('reset'),
+            audio: document.getElementById('audio')
+        };
+
+        function loadCard() {
+            const card = flashcards[currentIndex];
+            elements.front.textContent = card.front;
+            elements.back.textContent = card.back;
+            elements.iconFront.textContent = card.icon || '🎓';
+            elements.iconBack.textContent = '✅';
+            elements.prev.disabled = currentIndex === 0;
+            elements.next.disabled = currentIndex === flashcards.length - 1;
+            elements.progress.style.width = ((currentIndex + 1) / flashcards.length) * 100 + '%';
+            if (isFlipped) toggleFlip();
+        }
+
+        function toggleFlip() {
+            isFlipped = !isFlipped;
+            elements.card.classList.toggle('flipped', isFlipped);
+        }
+
+        function shuffle() {
+            for (let i = flashcards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+            }
+            currentIndex = 0;
+            loadCard();
+        }
+
+        function resetDeck() {
+            currentIndex = 0;
+            loadCard();
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.85;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        elements.flip.onclick = toggleFlip;
+        elements.prev.onclick = () => { if (currentIndex > 0) { currentIndex--; loadCard(); } };
+        elements.next.onclick = () => { if (currentIndex < flashcards.length - 1) { currentIndex++; loadCard(); } };
+        elements.random.onclick = shuffle;
+        elements.reset.onclick = resetDeck;
+        elements.audio.onclick = () => speak(flashcards[currentIndex].front);
+
+        loadCard();
+    </script>
+</body>
+</html>
